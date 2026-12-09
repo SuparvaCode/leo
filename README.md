@@ -2,7 +2,7 @@
 
 **An open-weight decision model.** Send a *state* (text or JSON) and typed questions (`choice`, `score`, `noul` yes/no); get a calibrated probability distribution for every question from one forward pass, with no text generation.
 
-- **Leo-1 (4B, latest):** [huggingface.co/Suparva/leo-1](https://huggingface.co/Suparva/leo-1): Qwen3-4B base + LoRA, calibrated; results in `results/compare_v5.md`
+- **Leo-1 (4B, latest):** [huggingface.co/Suparva/leo-1](https://huggingface.co/Suparva/leo-1): Qwen3-4B base + LoRA, calibrated; see the [v5 benchmark comparison](results/compare_v5.md)
 - **Free trial API:** [leo.kognare.com](https://leo.kognare.com), `Authorization: Bearer free`, same `/v1/systemone` format
 - **Earlier weights:** [huggingface.co/Suparva/leo-1.7b](https://huggingface.co/Suparva/leo-1.7b) (leo-1.7b-v3)
 - **Benchmarks:** [docs/RESULTS.md](docs/RESULTS.md) (every table generated from `results/`)
@@ -11,6 +11,11 @@
 Leo speaks the `POST /v1/systemone` wire format that TypeSafe documents for its Jev models, so existing clients work after a base-URL change. It is an independent project: not affiliated with TypeSafe, none of its weights, and **no Jev outputs were used for training**. Jev was called live only to score it on identical requests.
 
 ## Quick start
+
+- **Latest model (Leo-1, 4B):** start with the [Leo-1 model card's setup and Python example](https://huggingface.co/Suparva/leo-1#use). Use the inference code bundled with that checkpoint.
+- **Smaller model (Leo 1.7B v3):** use the local Python example below. It downloads the 1.7B checkpoint, not Leo-1.
+
+### Run Leo 1.7B v3 locally
 
 ```bash
 pip install torch transformers peft safetensors numpy pydantic huggingface_hub
@@ -33,7 +38,11 @@ print(leo.system_one(
 ))
 ```
 
-Or install this repo (`pip install -e .[serve]`) and run the HTTP server:
+### Serve a local checkpoint over HTTP
+
+Install this repo (`pip install -e .[serve]`) and pass the path to a checkpoint you have locally.
+The first command assumes a 1.7B v4 checkpoint already exists at the example path.
+For the 4B model's server setup, follow the [Leo-1 model card](https://huggingface.co/Suparva/leo-1#use).
 
 ```bash
 python -m leo.serve --model checkpoints/leo-1.7b-v4 --port 8000     # 127.0.0.1 only, no key
