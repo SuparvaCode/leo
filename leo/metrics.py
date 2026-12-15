@@ -63,7 +63,13 @@ def accuracy_at_coverage(probs: np.ndarray, gold: np.ndarray, coverage: float) -
 
 def summarize(probs: np.ndarray, gold: np.ndarray, n_classes: int | None = None) -> dict[str, float]:
     probs = np.asarray(probs, dtype=np.float64)
-    probs = probs / probs.sum(1, keepdims=True)
+    if not np.isfinite(probs).all() or (probs < 0).any():
+        raise ValueError("probabilities must be finite and non-negative")
+    with np.errstate(over="ignore"):
+        row_sums = probs.sum(1, keepdims=True)
+    if not np.isfinite(row_sums).all() or (row_sums <= 0).any():
+        raise ValueError("probabilities must have a positive, finite sum in each row")
+    probs = probs / row_sums
     gold = np.asarray(gold, dtype=np.int64)
     counts = np.bincount(gold, minlength=probs.shape[1])
     return {
